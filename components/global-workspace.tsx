@@ -25,7 +25,7 @@ export function GlobalWorkspace() {
         onPlayerSaved={handlePlayerSaved}
         onCancelEdit={handleCancelEdit}
       />
-      <SavedPlayersPanel onEditPlayer={setSelectedPlayer} refreshKey={refreshKey} />
+      <SavedPlayersPanel refreshKey={refreshKey} />
     </div>
   );
 }

@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 import type { SavedPlayer } from "@/lib/stats";
 
 type SavedPlayersPanelProps = {
-  onEditPlayer: (player: SavedPlayer) => void;
   refreshKey: number;
 };
 
-export function SavedPlayersPanel({ onEditPlayer, refreshKey }: SavedPlayersPanelProps) {
+export function SavedPlayersPanel({ refreshKey }: SavedPlayersPanelProps) {
   const [players, setPlayers] = useState<SavedPlayer[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -88,9 +87,7 @@ export function SavedPlayersPanel({ onEditPlayer, refreshKey }: SavedPlayersPane
               </div>
 
               <div className="saved-player-actions-row">
-                <button className="secondary-button" type="button" onClick={() => onEditPlayer(player)}>
-                  Modifier dans le calculateur
-                </button>
+                <span className="saved-player-readonly">Consultation uniquement</span>
               </div>
             </article>
           );

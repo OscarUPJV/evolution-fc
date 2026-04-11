@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA FC 26 - Coefficients Tir</title>
+  <style>
+    :root {
+      --panel: rgba(10, 22, 38, 0.82);
+      --panel-strong: rgba(7, 17, 31, 0.94);
+      --line: rgba(120, 180, 255, 0.2);
+      --text: #eef4ff;
+      --muted: #9cb0cc;
+      --accent: #66e0ff;
+      --accent-2: #8cff9d;
+      --accent-3: #ffd166;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(102, 224, 255, 0.18), transparent 35%),
+        radial-gradient(circle at top right, rgba(140, 255, 157, 0.12), transparent 28%),
+        linear-gradient(160deg, #030814 0%, #07111f 42%, #0b1830 100%);
+      padding: 32px 20px 48px;
+    }
+
+    .container {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(102, 224, 255, 0.14), rgba(255, 209, 102, 0.08));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -70px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(102, 224, 255, 0.24), transparent 68%);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(102, 224, 255, 0.12);
+      border: 1px solid rgba(102, 224, 255, 0.24);
+      color: var(--accent);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.2rem, 5vw, 4.1rem);
+      line-height: 1.02;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .formula-box {
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-radius: 20px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .formula-label {
+      color: var(--accent-3);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+    }
+
+    .formula {
+      margin: 10px 0 0;
+      font-size: clamp(1.2rem, 2.8vw, 2rem);
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 22px;
+      margin-top: 26px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      font-size: 1.25rem;
+    }
+
+    .span-5 {
+      grid-column: span 5;
+    }
+
+    .span-7 {
+      grid-column: span 7;
+    }
+
+    .span-12 {
+      grid-column: span 12;
+    }
+
+    .legend {
+      display: grid;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .legend-code {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 48px;
+    }
+
+    .legend-name {
+      flex: 1;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .legend-value {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    thead th {
+      color: var(--accent-3);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    tbody tr:hover {
+      background: rgba(102, 224, 255, 0.05);
+    }
+
+    .highlight {
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    .total {
+      margin-top: 16px;
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(140, 255, 157, 0.1);
+      border: 1px solid rgba(140, 255, 157, 0.2);
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .field input:focus {
+      border-color: rgba(102, 224, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .calc-result {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(102, 224, 255, 0.1), rgba(140, 255, 157, 0.08));
+      border: 1px solid rgba(102, 224, 255, 0.18);
+    }
+
+    .calc-result span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .calc-result strong {
+      display: block;
+      margin-top: 8px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      color: var(--accent-2);
+    }
+
+    .calc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .calc-pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .calc-pill strong {
+      display: inline;
+      margin: 0 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .span-5,
+      .span-7,
+      .span-12 {
+        grid-column: span 12;
+      }
+
+      .hero,
+      .card {
+        padding: 22px;
+      }
+
+      .formula {
+        word-break: break-word;
+      }
+
+      .calculator {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">EA FC 26 • Stat TIR</span>
+      <h1>Coefficients du tir</h1>
+      <p class="subtitle">
+        Comprends instantanément quelles stats pèsent le plus dans le Tir et comment chaque point fait évoluer la note.
+      </p>
+
+      <div class="formula-box">
+        <div class="formula-label">Formule</div>
+        <p class="formula">TIR = 0.05Pos + 0.45Fin + 0.20Pow + 0.20Long + 0.05Vol + 0.05Pen</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-5">
+        <h2>Correspondance des lettres</h2>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-code">Pos</span>
+            <span class="legend-name">Positionnement offensif</span>
+            <span class="legend-value">5 %</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-code">Fin</span>
+            <span class="legend-name">Finition</span>
+            <span class="legend-value">45 %</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-code">Pow</span>
+            <span class="legend-name">Puissance de tir</span>
+            <span class="legend-value">20 %</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-code">Long</span>
+            <span class="legend-name">Tirs de loin</span>
+            <span class="legend-value">20 %</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-code">Vol</span>
+            <span class="legend-name">Volées</span>
+            <span class="legend-value">5 %</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-code">Pen</span>
+            <span class="legend-name">Penalty</span>
+            <span class="legend-value">5 %</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card span-7">
+        <h2>Importance de chaque stat</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Stat</th>
+              <th>% dans le TIR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Positionnement offensif</td>
+              <td>5 %</td>
+            </tr>
+            <tr>
+              <td class="highlight">Finition</td>
+              <td>45 %</td>
+            </tr>
+            <tr>
+              <td>Puissance de tir</td>
+              <td>20 %</td>
+            </tr>
+            <tr>
+              <td>Tirs de loin</td>
+              <td>20 %</td>
+            </tr>
+            <tr>
+              <td>Volées</td>
+              <td>5 %</td>
+            </tr>
+            <tr>
+              <td>Penalty</td>
+              <td>5 %</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="total">Total = 100 %</div>
+      </article>
+
+      <article class="card span-12">
+        <h2>Calculateur TIR</h2>
+        <div class="calculator">
+          <div class="field">
+            <label for="positionnement">Positionnement offensif (Pos)</label>
+            <input id="positionnement" type="number" min="0" max="99" value="80">
+          </div>
+          <div class="field">
+            <label for="finition">Finition (Fin)</label>
+            <input id="finition" type="number" min="0" max="99" value="80">
+          </div>
+          <div class="field">
+            <label for="puissance">Puissance de tir (Pow)</label>
+            <input id="puissance" type="number" min="0" max="99" value="80">
+          </div>
+          <div class="field">
+            <label for="tirs-loin">Tirs de loin (Long)</label>
+            <input id="tirs-loin" type="number" min="0" max="99" value="80">
+          </div>
+          <div class="field">
+            <label for="volees">Volées (Vol)</label>
+            <input id="volees" type="number" min="0" max="99" value="80">
+          </div>
+          <div class="field">
+            <label for="penalty">Penalty (Pen)</label>
+            <input id="penalty" type="number" min="0" max="99" value="80">
+          </div>
+        </div>
+        <div class="calc-result">
+          <span>Résultat calculé</span>
+          <strong id="tir-result">80.00</strong>
+          <div class="calc-meta">
+            <div class="calc-pill">Arrondi <strong id="tir-rounded">80</strong></div>
+          </div>
+        </div>
+        <p class="footer-note">
+          Modifie les six stats pour voir instantanément l'impact sur la note TIR selon la formule testée.
+        </p>
+      </article>
+
+      <article class="card span-12">
+        <h2>Influence d'un point</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>+1 dans</th>
+              <th>Gain TIR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Positionnement offensif</td>
+              <td>+0.05</td>
+            </tr>
+            <tr>
+              <td class="highlight">Finition</td>
+              <td>+0.45</td>
+            </tr>
+            <tr>
+              <td>Puissance de tir</td>
+              <td>+0.20</td>
+            </tr>
+            <tr>
+              <td>Tirs de loin</td>
+              <td>+0.20</td>
+            </tr>
+            <tr>
+              <td>Volées</td>
+              <td>+0.05</td>
+            </tr>
+            <tr>
+              <td>Penalty</td>
+              <td>+0.05</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footer-note">
+          En pratique, <strong>Finition</strong> est de loin la stat la plus importante dans le calcul du TIR.
+        </p>
+      </article>
+    </section>
+  </main>
+  <script>
+    const inputs = {
+      positionnement: document.getElementById("positionnement"),
+      finition: document.getElementById("finition"),
+      puissance: document.getElementById("puissance"),
+      tirsLoin: document.getElementById("tirs-loin"),
+      volees: document.getElementById("volees"),
+      penalty: document.getElementById("penalty")
+    };
+
+    const result = document.getElementById("tir-result");
+    const roundedResult = document.getElementById("tir-rounded");
+
+    function clampStat(value) {
+      const number = Number(value);
+      if (Number.isNaN(number)) {
+        return 0;
+      }
+      return Math.max(0, Math.min(99, number));
+    }
+
+    function updateTIR() {
+      const Pos = clampStat(inputs.positionnement.value);
+      const Fin = clampStat(inputs.finition.value);
+      const Pow = clampStat(inputs.puissance.value);
+      const Long = clampStat(inputs.tirsLoin.value);
+      const Vol = clampStat(inputs.volees.value);
+      const Pen = clampStat(inputs.penalty.value);
+
+      const tir = (0.05 * Pos) + (0.45 * Fin) + (0.20 * Pow) + (0.20 * Long) + (0.05 * Vol) + (0.05 * Pen);
+      result.textContent = tir.toFixed(2);
+      roundedResult.textContent = Math.round(tir);
+    }
+
+    Object.values(inputs).forEach((input) => {
+      input.addEventListener("input", updateTIR);
+      input.addEventListener("blur", () => {
+        input.value = clampStat(input.value);
+        updateTIR();
+      });
+    });
+
+    updateTIR();
+  </script>
+</body>
+</html>

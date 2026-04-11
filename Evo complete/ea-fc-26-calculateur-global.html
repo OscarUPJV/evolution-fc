@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA FC 26 - Calculateur Global</title>
+  <style>
+    :root {
+      --bg: #06101d;
+      --bg-soft: #0b1728;
+      --panel: rgba(9, 21, 37, 0.88);
+      --panel-2: rgba(13, 28, 48, 0.92);
+      --line: rgba(120, 180, 255, 0.18);
+      --text: #eef4ff;
+      --muted: #9bb0ca;
+      --accent: #66e0ff;
+      --accent-2: #85ff9b;
+      --accent-3: #ffd166;
+      --danger: #ff5f7a;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(102, 224, 255, 0.15), transparent 32%),
+        radial-gradient(circle at top right, rgba(133, 255, 155, 0.12), transparent 26%),
+        linear-gradient(160deg, #020712 0%, #07111f 42%, #0c1a31 100%);
+      padding: 28px 18px 42px;
+    }
+
+    .container {
+      width: min(1380px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 32px;
+      background: linear-gradient(135deg, rgba(102, 224, 255, 0.12), rgba(255, 209, 102, 0.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(102, 224, 255, 0.22);
+      background: rgba(102, 224, 255, 0.1);
+      color: var(--accent);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+      line-height: 1.02;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 900px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .layout {
+      margin-top: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-title {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .panel-copy {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .detail-input {
+      width: 100%;
+      max-width: 72px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .detail-input.is-adjusted {
+      border-color: rgba(255, 95, 122, 0.7);
+      box-shadow: 0 0 0 3px rgba(255, 95, 122, 0.14);
+    }
+
+    .detail-input:focus {
+      border-color: rgba(102, 224, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .btn-reset {
+      border: 1px solid rgba(102, 224, 255, 0.24);
+      background: rgba(102, 224, 255, 0.08);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-reset:hover,
+    .btn-reset:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(102, 224, 255, 0.5);
+      background: rgba(102, 224, 255, 0.14);
+      outline: none;
+    }
+
+    .results-panel {
+      padding: 28px;
+    }
+
+    .summary-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 26px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(102, 224, 255, 0.08), rgba(133, 255, 155, 0.06));
+      border: 1px solid rgba(102, 224, 255, 0.16);
+    }
+
+    .summary-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .summary-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-rating {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .summary-rating strong {
+      font-size: clamp(3.2rem, 7vw, 5rem);
+      line-height: 1;
+    }
+
+    .summary-rating span {
+      color: var(--accent-3);
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .summary-side {
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .summary-pill {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .summary-pill strong {
+      color: var(--text);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 0;
+    }
+
+    .stat-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .overall {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .overall strong {
+      font-size: clamp(2.5rem, 4vw, 3.2rem);
+      line-height: 1;
+    }
+
+    .overall span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .exact {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .meter {
+      margin-top: 16px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .details {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .detail-row span {
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 1240px) {
+      .results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .hero,
+      .results-panel {
+        padding: 20px;
+      }
+
+      .summary-card {
+        grid-template-columns: 1fr;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-input {
+        max-width: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">EA FC 26 - Calculateur global</span>
+      <h1>Toutes les stats dans une seule page</h1>
+      <p class="subtitle">
+        Modifie directement les sous-stats dans chaque bloc pour voir les 6 grosses notes et le general evoluer en direct,
+        sans panneau de saisie separe.
+      </p>
+    </section>
+
+    <section class="layout">
+      <section class="panel results-panel">
+        <div class="toolbar">
+          <div>
+            <h2 class="panel-title">Toutes les stats du joueur</h2>
+            <p class="panel-copy">
+              Modifie directement chaque sous-stat dans les cartes ci-dessous. Les notes se recalculent instantanement.
+            </p>
+          </div>
+          <button class="btn-reset" id="reset-button" type="button">Reinitialiser</button>
+        </div>
+
+        <section class="summary-card" aria-label="Resume du joueur">
+          <div class="summary-main">
+            <h3>Resume global</h3>
+            <div class="summary-rating">
+              <strong id="overall-rating">82</strong>
+              <span>Note moyenne</span>
+            </div>
+            <p id="summary-text">Profil offensif avec une forte difference entre la creation et la defense.</p>
+          </div>
+
+          <div class="summary-side">
+            <div class="summary-pill">
+              <span>Point fort</span>
+              <strong id="best-stat">DRI 99</strong>
+            </div>
+            <div class="summary-pill">
+              <span>Point faible</span>
+              <strong id="worst-stat">DEF 44</strong>
+            </div>
+          </div>
+        </section>
+
+        <div class="results-grid">
+          <article class="stat-card">
+            <h2>Vitesse</h2>
+            <div class="overall">
+              <strong id="pac-rounded">95</strong>
+              <span>PAC</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="pac-exact">95.00</span></div>
+            <div class="meter"><span id="pac-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="acceleration"><span>Acceleration</span><input class="detail-input" id="acceleration" type="number" min="0" max="99" value="96"></label>
+              <label class="detail-row" for="vitesse"><span>Vitesse</span><input class="detail-input" id="vitesse" type="number" min="0" max="99" value="94"></label>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Tir</h2>
+            <div class="overall">
+              <strong id="tir-rounded">93</strong>
+              <span>TIR</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="tir-exact">93.00</span></div>
+            <div class="meter"><span id="tir-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="positionnement"><span>Placement off.</span><input class="detail-input" id="positionnement" type="number" min="0" max="99" value="96"></label>
+              <label class="detail-row" for="finition"><span>Finition</span><input class="detail-input" id="finition" type="number" min="0" max="99" value="93"></label>
+              <label class="detail-row" for="puissance"><span>Puiss. tir</span><input class="detail-input" id="puissance" type="number" min="0" max="99" value="89"></label>
+              <label class="detail-row" for="tirs-loin"><span>Tirs loin</span><input class="detail-input" id="tirs-loin" type="number" min="0" max="99" value="92"></label>
+              <label class="detail-row" for="volees"><span>Volees</span><input class="detail-input" id="volees" type="number" min="0" max="99" value="97"></label>
+              <label class="detail-row" for="penalty"><span>Penalties</span><input class="detail-input" id="penalty" type="number" min="0" max="99" value="99"></label>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Passe</h2>
+            <div class="overall">
+              <strong id="pas-rounded">92</strong>
+              <span>PAS</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="pas-exact">92.00</span></div>
+            <div class="meter"><span id="pas-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="vision"><span>Vision</span><input class="detail-input" id="vision" type="number" min="0" max="99" value="96"></label>
+              <label class="detail-row" for="centres"><span>Centres</span><input class="detail-input" id="centres" type="number" min="0" max="99" value="91"></label>
+              <label class="detail-row" for="coup-franc"><span>Precision CF</span><input class="detail-input" id="coup-franc" type="number" min="0" max="99" value="94"></label>
+              <label class="detail-row" for="passes-courtes"><span>Passes courtes</span><input class="detail-input" id="passes-courtes" type="number" min="0" max="99" value="92"></label>
+              <label class="detail-row" for="passes-longues"><span>Passes longues</span><input class="detail-input" id="passes-longues" type="number" min="0" max="99" value="88"></label>
+              <label class="detail-row" for="effet"><span>Effet</span><input class="detail-input" id="effet" type="number" min="0" max="99" value="95"></label>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Dribbles</h2>
+            <div class="overall">
+              <strong id="dri-rounded">99</strong>
+              <span>DRI</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="dri-exact">99.00</span></div>
+            <div class="meter"><span id="dri-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="agility"><span>Agilite</span><input class="detail-input" id="agility" type="number" min="0" max="99" value="99"></label>
+              <label class="detail-row" for="balance"><span>Equilibre</span><input class="detail-input" id="balance" type="number" min="0" max="99" value="91"></label>
+              <label class="detail-row" for="reactions"><span>Reactivite</span><input class="detail-input" id="reactions" type="number" min="0" max="99" value="97"></label>
+              <label class="detail-row" for="ball-control"><span>Conduite balle</span><input class="detail-input" id="ball-control" type="number" min="0" max="99" value="99"></label>
+              <label class="detail-row" for="dribbling"><span>Dribbles</span><input class="detail-input" id="dribbling" type="number" min="0" max="99" value="99"></label>
+              <label class="detail-row" for="composure"><span>Calme</span><input class="detail-input" id="composure" type="number" min="0" max="99" value="99"></label>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Defense</h2>
+            <div class="overall">
+              <strong id="def-rounded">44</strong>
+              <span>DEF</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="def-exact">44.00</span></div>
+            <div class="meter"><span id="def-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="interceptions"><span>Interceptions</span><input class="detail-input" id="interceptions" type="number" min="0" max="99" value="44"></label>
+              <label class="detail-row" for="precision-tete"><span>Precision tete</span><input class="detail-input" id="precision-tete" type="number" min="0" max="99" value="75"></label>
+              <label class="detail-row" for="lucidite-defensive"><span>Lucidite def.</span><input class="detail-input" id="lucidite-defensive" type="number" min="0" max="99" value="42"></label>
+              <label class="detail-row" for="tacle-debout"><span>Tacles debout</span><input class="detail-input" id="tacle-debout" type="number" min="0" max="99" value="38"></label>
+              <label class="detail-row" for="tacle-glisse"><span>Tacles glisses</span><input class="detail-input" id="tacle-glisse" type="number" min="0" max="99" value="34"></label>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Physique</h2>
+            <div class="overall">
+              <strong id="phy-rounded">71</strong>
+              <span>PHY</span>
+            </div>
+            <div class="exact">Valeur exacte: <span id="phy-exact">71.00</span></div>
+            <div class="meter"><span id="phy-bar"></span></div>
+            <div class="details">
+              <label class="detail-row" for="detente"><span>Detente</span><input class="detail-input" id="detente" type="number" min="0" max="99" value="71"></label>
+              <label class="detail-row" for="endurance"><span>Endurance</span><input class="detail-input" id="endurance" type="number" min="0" max="99" value="92"></label>
+              <label class="detail-row" for="force"><span>Force</span><input class="detail-input" id="force" type="number" min="0" max="99" value="61"></label>
+              <label class="detail-row" for="agressivite"><span>Agressivite</span><input class="detail-input" id="agressivite" type="number" min="0" max="99" value="72"></label>
+            </div>
+          </article>
+        </div>
+
+        <p class="footer-note">
+          Les formules utilisees sont les memes que dans tes 6 fichiers separes. Cette page ne change que la presentation et regroupe tous les calculs.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const inputs = {
+      acceleration: document.getElementById("acceleration"),
+      vitesse: document.getElementById("vitesse"),
+      positionnement: document.getElementById("positionnement"),
+      finition: document.getElementById("finition"),
+      puissance: document.getElementById("puissance"),
+      tirsLoin: document.getElementById("tirs-loin"),
+      volees: document.getElementById("volees"),
+      penalty: document.getElementById("penalty"),
+      vision: document.getElementById("vision"),
+      centres: document.getElementById("centres"),
+      coupFranc: document.getElementById("coup-franc"),
+      passesCourtes: document.getElementById("passes-courtes"),
+      passesLongues: document.getElementById("passes-longues"),
+      effet: document.getElementById("effet"),
+      agility: document.getElementById("agility"),
+      balance: document.getElementById("balance"),
+      reactions: document.getElementById("reactions"),
+      ballControl: document.getElementById("ball-control"),
+      dribbling: document.getElementById("dribbling"),
+      composure: document.getElementById("composure"),
+      interceptions: document.getElementById("interceptions"),
+      precisionTete: document.getElementById("precision-tete"),
+      luciditeDefensive: document.getElementById("lucidite-defensive"),
+      tacleDebout: document.getElementById("tacle-debout"),
+      tacleGlisse: document.getElementById("tacle-glisse"),
+      detente: document.getElementById("detente"),
+      endurance: document.getElementById("endurance"),
+      force: document.getElementById("force"),
+      agressivite: document.getElementById("agressivite")
+    };
+    const resetButton = document.getElementById("reset-button");
+    const defaultValues = Object.fromEntries(
+      Object.entries(inputs).map(([key, input]) => [key, input.value])
+    );
+
+    function clampStat(value) {
+      const number = Number(value);
+      if (Number.isNaN(number)) {
+        return 0;
+      }
+      return Math.max(0, Math.min(99, number));
+    }
+
+    function setMetric(prefix, exactValue) {
+      const bar = document.getElementById(prefix + "-bar");
+      document.getElementById(prefix + "-exact").textContent = exactValue.toFixed(2);
+      document.getElementById(prefix + "-rounded").textContent = Math.round(exactValue);
+      bar.style.width = `${(exactValue / 99) * 100}%`;
+      bar.style.background = getMetricGradient(exactValue);
+    }
+
+    function getMetricGradient(value) {
+      if (value >= 90) {
+        return "linear-gradient(90deg, #5fd0ff, #2f7bff)";
+      }
+      if (value >= 80) {
+        return "linear-gradient(90deg, #1fcf7a, #0f9f57)";
+      }
+      if (value >= 75) {
+        return "linear-gradient(90deg, #97ea4f, #69c73a)";
+      }
+      if (value >= 70) {
+        return "linear-gradient(90deg, #d7ef52, #a9cf2f)";
+      }
+      if (value >= 60) {
+        return "linear-gradient(90deg, #ffd166, #ffb347)";
+      }
+      if (value >= 50) {
+        return "linear-gradient(90deg, #ffb35c, #ff8a3d)";
+      }
+      return "linear-gradient(90deg, #ff7a8c, #ff3f64)";
+    }
+
+    function updateSummary(metrics) {
+      const average = metrics.reduce((sum, metric) => sum + metric.value, 0) / metrics.length;
+      const sorted = [...metrics].sort((a, b) => b.value - a.value);
+      const best = sorted[0];
+      const worst = sorted[sorted.length - 1];
+
+      document.getElementById("overall-rating").textContent = Math.round(average);
+      document.getElementById("best-stat").textContent = `${best.label} ${Math.round(best.value)}`;
+      document.getElementById("worst-stat").textContent = `${worst.label} ${Math.round(worst.value)}`;
+      document.getElementById("summary-text").textContent =
+        `${best.label} mene le profil du joueur, tandis que ${worst.label.toLowerCase()} reste la zone la plus faible.`;
+    }
+
+    function updateAll() {
+      const acc = clampStat(inputs.acceleration.value);
+      const vit = clampStat(inputs.vitesse.value);
+      const pos = clampStat(inputs.positionnement.value);
+      const fin = clampStat(inputs.finition.value);
+      const pow = clampStat(inputs.puissance.value);
+      const long = clampStat(inputs.tirsLoin.value);
+      const vol = clampStat(inputs.volees.value);
+      const pen = clampStat(inputs.penalty.value);
+      const vision = clampStat(inputs.vision.value);
+      const centres = clampStat(inputs.centres.value);
+      const cf = clampStat(inputs.coupFranc.value);
+      const pc = clampStat(inputs.passesCourtes.value);
+      const pl = clampStat(inputs.passesLongues.value);
+      const effet = clampStat(inputs.effet.value);
+      const a = clampStat(inputs.agility.value);
+      const b = clampStat(inputs.balance.value);
+      const r = clampStat(inputs.reactions.value);
+      const bc = clampStat(inputs.ballControl.value);
+      const d = clampStat(inputs.dribbling.value);
+      const c = clampStat(inputs.composure.value);
+      const interceptions = clampStat(inputs.interceptions.value);
+      const precisionTete = clampStat(inputs.precisionTete.value);
+      const luciditeDefensive = clampStat(inputs.luciditeDefensive.value);
+      const tacleDebout = clampStat(inputs.tacleDebout.value);
+      const tacleGlisse = clampStat(inputs.tacleGlisse.value);
+      const j = clampStat(inputs.detente.value);
+      const sta = clampStat(inputs.endurance.value);
+      const f = clampStat(inputs.force.value);
+      const agg = clampStat(inputs.agressivite.value);
+
+      const pac = (0.45 * acc) + (0.55 * vit);
+      const tir = (0.05 * pos) + (0.45 * fin) + (0.20 * pow) + (0.20 * long) + (0.05 * vol) + (0.05 * pen);
+      const pas = (0.20 * vision) + (0.20 * centres) + (0.05 * cf) + (0.35 * pc) + (0.15 * pl) + (0.05 * effet);
+      const dri = (0.10 * a) + (0.05 * b) + (0.05 * r) + (0.30 * bc) + (0.45 * d) + (0.05 * c);
+      const def = (0.20 * interceptions) + (0.10 * precisionTete) + (0.30 * luciditeDefensive) + (0.30 * tacleDebout) + (0.10 * tacleGlisse);
+      const phy = (0.50 * f) + (0.25 * sta) + (0.20 * agg) + (0.05 * j);
+
+      setMetric("pac", pac);
+      setMetric("tir", tir);
+      setMetric("pas", pas);
+      setMetric("dri", dri);
+      setMetric("def", def);
+      setMetric("phy", phy);
+      updateSummary([
+        { label: "PAC", value: pac },
+        { label: "TIR", value: tir },
+        { label: "PAS", value: pas },
+        { label: "DRI", value: dri },
+        { label: "DEF", value: def },
+        { label: "PHY", value: phy }
+      ]);
+    }
+
+    Object.values(inputs).forEach((input) => {
+      input.addEventListener("input", updateAll);
+      input.addEventListener("blur", () => {
+        const sanitizedValue = clampStat(input.value);
+        const wasAdjusted = String(input.value) !== String(sanitizedValue);
+        input.value = sanitizedValue;
+        input.classList.toggle("is-adjusted", wasAdjusted);
+        updateAll();
+      });
+    });
+
+    resetButton.addEventListener("click", () => {
+      Object.entries(inputs).forEach(([key, input]) => {
+        input.value = defaultValues[key];
+        input.classList.remove("is-adjusted");
+      });
+      updateAll();
+    });
+
+    updateAll();
+  </script>
+</body>
+</html>

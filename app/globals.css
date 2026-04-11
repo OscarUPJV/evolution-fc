@@ -447,31 +447,6 @@ input {
   background: rgba(121, 211, 255, 0.13);
 }
 
-.danger-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 124, 147, 0.34);
-  background: rgba(255, 124, 147, 0.12);
-  color: var(--text);
-  font-weight: 700;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
-}
-
-.danger-button:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255, 124, 147, 0.6);
-  background: rgba(255, 124, 147, 0.18);
-}
-
-.danger-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 .secondary-button {
   display: inline-flex;
   align-items: center;

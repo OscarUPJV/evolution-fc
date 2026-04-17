@@ -37,6 +37,7 @@ export function mapPlayerRow(row: {
   calculated_average: number;
   stats: Record<string, number>;
   created_at: string;
+  created_by: string | null;
 }): SavedPlayer {
   return {
     id: row.id,
@@ -45,6 +46,7 @@ export function mapPlayerRow(row: {
     customOverall: row.custom_overall,
     calculatedAverage: row.calculated_average,
     stats: row.stats,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    createdBy: row.created_by
   };
 }

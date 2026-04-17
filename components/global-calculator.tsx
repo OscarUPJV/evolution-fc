@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { SessionUser } from "@/lib/auth-types";
 import {
   calculateGlobalMetrics,
   clampStat,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/stats";
 
 type GlobalCalculatorProps = {
+  currentUser: SessionUser | null;
   selectedPlayer: SavedPlayer | null;
   onPlayerSaved: (player: SavedPlayer) => void;
   onCancelEdit: () => void;
@@ -20,10 +22,12 @@ function createDefaultValues() {
 }
 
 export function GlobalCalculator({
+  currentUser,
   selectedPlayer,
   onPlayerSaved,
   onCancelEdit
 }: GlobalCalculatorProps) {
+  const canSave = Boolean(currentUser);
   const [values, setValues] = useState<Record<string, string>>(createDefaultValues());
   const [adjusted, setAdjusted] = useState<Record<string, boolean>>({});
   const [firstName, setFirstName] = useState("");
@@ -97,6 +101,12 @@ export function GlobalCalculator({
   }
 
   async function savePlayer() {
+    if (!canSave) {
+      setSaveState("error");
+      setSaveMessage("Connecte-toi pour sauvegarder une evolution.");
+      return;
+    }
+
     setSaveState("saving");
     setSaveMessage("");
 
@@ -183,12 +193,14 @@ export function GlobalCalculator({
           <div>
             <h3>{editingPlayerId ? "Modifier un joueur" : "Sauvegarder un joueur"}</h3>
             <p className="muted">
-              {editingPlayerId
-                ? "Le joueur charge dans le calculateur peut etre mis a jour avec toutes ses stats."
-                : "Renseigne l'identite du joueur, sa generale manuelle, puis enregistre-le dans Supabase avec toutes ses stats."}
+              {!canSave
+                ? "Le calculateur reste accessible sans connexion, mais la sauvegarde et la consultation des evolutions demandent un compte."
+                : editingPlayerId
+                  ? "Tu peux mettre a jour cette evolution si elle t'appartient, ou si tu es admin."
+                  : "Renseigne l'identite du joueur, sa generale manuelle, puis enregistre-le dans Supabase avec toutes ses stats."}
             </p>
           </div>
-          {editingPlayerId ? (
+          {editingPlayerId && canSave ? (
             <button className="secondary-button" type="button" onClick={resetAll}>
               Quitter la modification
             </button>
@@ -202,6 +214,7 @@ export function GlobalCalculator({
               id="first-name"
               type="text"
               value={firstName}
+              disabled={!canSave}
               onChange={(event) => setFirstName(event.target.value)}
             />
           </div>
@@ -212,6 +225,7 @@ export function GlobalCalculator({
               id="last-name"
               type="text"
               value={lastName}
+              disabled={!canSave}
               onChange={(event) => setLastName(event.target.value)}
             />
           </div>
@@ -224,6 +238,7 @@ export function GlobalCalculator({
               min={0}
               max={99}
               value={customOverall}
+              disabled={!canSave}
               onChange={(event) => setCustomOverall(event.target.value)}
               onBlur={(event) => setCustomOverall(String(clampStat(Number(event.target.value))))}
             />
@@ -231,10 +246,17 @@ export function GlobalCalculator({
         </div>
 
         <div className="save-player-actions">
-          <button className="reset-button" type="button" onClick={savePlayer} disabled={saveState === "saving"}>
+          <button
+            className="reset-button"
+            type="button"
+            onClick={savePlayer}
+            disabled={saveState === "saving" || !canSave}
+          >
             {saveState === "saving"
               ? "Sauvegarde..."
-              : editingPlayerId
+              : !canSave
+                ? "Connexion requise"
+                : editingPlayerId
                 ? "Mettre a jour le joueur"
                 : "Sauvegarder le joueur"}
           </button>

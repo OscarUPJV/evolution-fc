@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { statDefinitions } from "@/lib/stats";
 import { ShaderBackground } from "@/components/shader-background";
+import { statDefinitions } from "@/lib/stats";
 
 export default function HomePage() {
   return (

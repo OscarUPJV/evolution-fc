@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { SessionUser } from "@/lib/auth-types";
 import type { SavedPlayer } from "@/lib/stats";
 
 type SavedPlayersPanelProps = {
+  currentUser: SessionUser;
+  onEditPlayer: (player: SavedPlayer) => void;
   refreshKey: number;
 };
 
-export function SavedPlayersPanel({ refreshKey }: SavedPlayersPanelProps) {
+export function SavedPlayersPanel({ currentUser, onEditPlayer, refreshKey }: SavedPlayersPanelProps) {
   const [players, setPlayers] = useState<SavedPlayer[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -63,6 +66,8 @@ export function SavedPlayersPanel({ refreshKey }: SavedPlayersPanelProps) {
 
       <div className="saved-player-list">
         {players.map((player) => {
+          const canEdit = currentUser.role === "admin" || player.createdBy === currentUser.id;
+
           return (
             <article className="saved-player-card" key={player.id}>
               <div className="saved-player-head">
@@ -87,7 +92,13 @@ export function SavedPlayersPanel({ refreshKey }: SavedPlayersPanelProps) {
               </div>
 
               <div className="saved-player-actions-row">
-                <span className="saved-player-readonly">Consultation uniquement</span>
+                {canEdit ? (
+                  <button className="secondary-button" type="button" onClick={() => onEditPlayer(player)}>
+                    Modifier dans le calculateur
+                  </button>
+                ) : (
+                  <span className="saved-player-readonly">Consultation uniquement</span>
+                )}
               </div>
             </article>
           );

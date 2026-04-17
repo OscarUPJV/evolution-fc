@@ -26,6 +26,7 @@ export type SavedPlayer = {
   calculatedAverage: number;
   stats: PlayerStats;
   createdAt: string;
+  createdBy: string | null;
 };
 
 export const statDefinitions: StatDefinition[] = [

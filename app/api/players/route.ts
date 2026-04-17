@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import { mapPlayerRow, normalizePlayerPayload, PlayerPayload } from "@/lib/player-payload";
 import { getSupabaseServerClient } from "@/lib/supabase-server";
 
 export async function GET() {
   try {
+    const sessionUser = await getSessionUser();
+
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+    }
+
     const supabase = getSupabaseServerClient();
     const { data, error } = await supabase
       .from("players")
-      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at")
+      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at, created_by")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -27,6 +34,12 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+    }
+
     const body = (await request.json()) as PlayerPayload;
     const player = normalizePlayerPayload(body);
     const supabase = getSupabaseServerClient();
@@ -38,9 +51,10 @@ export async function POST(request: Request) {
         last_name: player.lastName,
         custom_overall: player.customOverall,
         calculated_average: player.calculatedAverage,
-        stats: player.stats
+        stats: player.stats,
+        created_by: sessionUser.id
       })
-      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at")
+      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at, created_by")
       .single();
 
     if (error) {
@@ -58,6 +72,12 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+    }
+
     const body = (await request.json()) as PlayerPayload & { id?: string };
     const id = body.id?.trim();
 
@@ -68,7 +88,7 @@ export async function PATCH(request: Request) {
     const player = normalizePlayerPayload(body);
     const supabase = getSupabaseServerClient();
 
-    const { data, error } = await supabase
+    let updateQuery = supabase
       .from("players")
       .update({
         first_name: player.firstName,
@@ -77,12 +97,22 @@ export async function PATCH(request: Request) {
         calculated_average: player.calculatedAverage,
         stats: player.stats
       })
-      .eq("id", id)
-      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at")
-      .single();
+      .eq("id", id);
+
+    if (sessionUser.role !== "admin") {
+      updateQuery = updateQuery.eq("created_by", sessionUser.id);
+    }
+
+    const { data, error } = await updateQuery
+      .select("id, first_name, last_name, custom_overall, calculated_average, stats, created_at, created_by")
+      .maybeSingle();
 
     if (error) {
       throw error;
+    }
+
+    if (!data) {
+      return NextResponse.json({ error: "Joueur introuvable ou non modifiable." }, { status: 404 });
     }
 
     return NextResponse.json({ player: mapPlayerRow(data) });
@@ -96,6 +126,16 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+    }
+
+    if (sessionUser.role !== "admin") {
+      return NextResponse.json({ error: "Acces reserve aux administrateurs." }, { status: 403 });
+    }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id")?.trim();
 

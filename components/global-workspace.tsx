@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { AccountPanel } from "@/components/account-panel";
 import { GlobalCalculator } from "@/components/global-calculator";
 import { SavedPlayersPanel } from "@/components/saved-players-panel";
+import type { SessionUser } from "@/lib/auth-types";
 import type { SavedPlayer } from "@/lib/stats";
 
-export function GlobalWorkspace() {
+type GlobalWorkspaceProps = {
+  currentUser: SessionUser | null;
+};
+
+export function GlobalWorkspace({ currentUser }: GlobalWorkspaceProps) {
   const [selectedPlayer, setSelectedPlayer] = useState<SavedPlayer | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -21,11 +27,19 @@ export function GlobalWorkspace() {
   return (
     <div className="page-grid">
       <GlobalCalculator
+        currentUser={currentUser}
         selectedPlayer={selectedPlayer}
         onPlayerSaved={handlePlayerSaved}
         onCancelEdit={handleCancelEdit}
       />
-      <SavedPlayersPanel refreshKey={refreshKey} />
+      {currentUser ? (
+        <SavedPlayersPanel
+          currentUser={currentUser}
+          onEditPlayer={setSelectedPlayer}
+          refreshKey={refreshKey}
+        />
+      ) : null}
+      <AccountPanel currentUser={currentUser} />
     </div>
   );
 }
